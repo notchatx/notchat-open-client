@@ -1,0 +1,79 @@
+import java.util.Properties
+
+plugins {
+    id 'com.android.application' version '8.11.0'
+}
+
+def serverUrl = providers.gradleProperty('notchatServer').orElse('https://notchatx.com').get()
+
+def keystoreProps = new Properties()
+def keystorePropsFile = file('keystore.properties')
+if (keystorePropsFile.isFile()) {
+    keystorePropsFile.withInputStream { keystoreProps.load(it) }
+}
+boolean hasReleaseKeystore = !keystoreProps.isEmpty() && keystoreProps.getProperty('storeFile')
+
+android {
+    namespace 'app.notchatx.com'
+    compileSdk 36
+
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
+    defaultConfig {
+        applicationId 'open.notchatx.com'
+        minSdk 24
+        targetSdk 35
+        versionCode 525
+        versionName '0.1.0-beta'
+        resourceConfigurations += ['ru', 'en']
+        buildConfigField 'String', 'SERVER', "\"${serverUrl}\""
+    }
+
+    if (hasReleaseKeystore) {
+        signingConfigs {
+            release {
+                storeFile file(keystoreProps.getProperty('storeFile'))
+                storePassword keystoreProps.getProperty('storePassword')
+                keyAlias keystoreProps.getProperty('keyAlias')
+                keyPassword keystoreProps.getProperty('keyPassword')
+                enableV1Signing false
+                enableV2Signing true
+                enableV3Signing true
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            minifyEnabled false
+        }
+        release {
+            minifyEnabled true
+            shrinkResources true
+            if (hasReleaseKeystore) {
+                signingConfig signingConfigs.release
+            }
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    lint {
+        checkReleaseBuilds false
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+}

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NotChat Open</string>
+    <string name="channel_messages">NotChat Messages</string>
+    <string name="channel_calls">NotChat Incoming Calls</string>
+</resources>

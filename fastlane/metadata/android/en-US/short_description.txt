@@ -1,0 +1,1 @@
+End-to-end encrypted messenger with hardware-backed session auth

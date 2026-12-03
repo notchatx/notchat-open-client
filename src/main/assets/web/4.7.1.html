@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="NotChat Open Client 0.1.0-beta — open-source messenger for Android">
+  <title>NotChat Open Client 0.1.0-beta</title>
+  <link rel="icon" type="image/svg+xml" href="4.7.1/assets/favicon.svg">
+  <link rel="stylesheet" href="4.7.1/styles.css">
+  <link rel="stylesheet" href="4.7.1/minimal-theme.css">
+  <script defer src="4.7.1/core.js"></script>
+  <script defer src="4.7.1/storage.js"></script>
+  <script defer src="4.7.1/service.js"></script>
+  <script defer src="4.7.1/backup.js"></script>
+  <script defer src="4.7.1/backup-network.js"></script>
+  <script defer src="4.7.1/timeline.js"></script>
+  <script defer src="4.7.1/secrets.js"></script>
+  <script defer src="4.7.1/offline.js"></script>
+  <script defer src="4.7.1/recovery-network.js"></script>
+  <script defer src="4.7.1/network.js"></script>
+  <script defer src="4.7.1/qr.js"></script>
+  <script defer src="4.7.1/features.js"></script>
+  <script defer src="4.7.1/app.js"></script>
+</head>
+<body>
+  <div class="app" id="app" aria-busy="true">
+    <nav class="rail" aria-label="Главная навигация">
+      <div class="brand" aria-label="NotChat"><span class="brand-mark brand-symbol"><img src="4.7.1/assets/logo.png" alt="" width="38" height="28"></span></div>
+      <div class="rail-links">
+        <button class="rail-button active" data-action="chats" title="Чаты" aria-label="Чаты" data-icon="chat"></button>
+        <button class="rail-button" data-action="saved" title="Избранное" aria-label="Избранное" data-icon="bookmark"></button>
+        <button class="rail-button" data-action="contacts" title="Контакты" aria-label="Контакты" data-icon="users"></button>
+      </div>
+      <div class="rail-bottom">
+        <button class="rail-button" data-action="theme" title="Сменить тему" aria-label="Сменить тему" data-icon="moon"></button>
+        <button class="rail-button" data-action="settings" title="Настройки" aria-label="Настройки" data-icon="settings"></button>
+        <button class="account-avatar" id="account-button" data-action="profile" title="Тестовый профиль" aria-label="Тестовый профиль">П</button>
+      </div>
+    </nav>
+    <aside class="sidebar" aria-label="Список чатов">
+      <header class="sidebar-head"><div class="sidebar-brand" id="sidebar-brand"><img src="4.7.1/assets/logo.png" alt="" width="34" height="25"><h1 class="brand-title">Not<span class="wordmark-accent">Chat</span></h1><span class="brand-connecting" id="brand-connecting" hidden><span class="conn-spinner" aria-hidden="true"></span><span>Соединение…</span></span></div><button class="icon-button" data-action="new" title="Новый чат" aria-label="Новый чат" data-icon="compose"></button></header>
+      <label class="search-box"><span data-icon="search"></span><input id="chat-search" type="search" placeholder="Поиск чатов, людей и каналов" aria-label="Поиск чатов, людей и каналов" autocomplete="off"><kbd>Ctrl K</kbd></label>
+      <div class="filters" id="room-filters" role="group" aria-label="Фильтр чатов"><button class="selected" data-filter="all">Все</button><button data-filter="unread">Непрочитанные</button><button data-filter="favorites">Избранные</button><span class="folder-filters" id="folder-filters"></span></div>
+      <div class="room-list" id="room-list"></div>
+      <footer class="sidebar-error" id="sidebar-error" role="alert" hidden>
+        <span id="save-status"></span>
+        <button type="button" class="text-button" id="sidebar-reload" data-action="reload" hidden>Обновить страницу</button>
+      </footer>
+    </aside>
+    <main class="conversation" id="conversation" aria-label="Переписка">
+      <header class="conversation-head">
+        <button class="icon-button mobile-back" data-action="back" title="Назад к чатам" aria-label="Назад к чатам" data-icon="back"></button>
+        <button class="contact-heading" data-action="info"><span class="avatar header-avatar" id="header-avatar">А</span><span><strong id="room-title">NotChat</strong><small id="room-subtitle">Локальная версия</small></span></button>
+        <div class="head-actions"><button class="icon-button" data-action="search-messages" title="Поиск в чате" aria-label="Поиск в чате" data-icon="search"></button><button class="icon-button" id="favorite-button" data-action="favorite" title="Добавить в избранные" aria-label="Добавить в избранные" data-icon="star"></button><button class="icon-button" data-action="info" title="О чате" aria-label="О чате" data-icon="info"></button></div>
+      </header>
+      <div class="message-search" id="message-search-wrap" hidden><span data-icon="search"></span><input id="message-search" type="search" placeholder="Найти сообщение в этом чате" aria-label="Поиск сообщений"><span id="search-count"></span><button class="icon-button" data-action="close-search" aria-label="Закрыть поиск" data-icon="close"></button></div>
+      <div class="pin-banner" id="pin-banner" hidden><button type="button" class="pin-banner-body" id="pin-banner-body"><span data-icon="pin"></span><span><small>Закреплённое сообщение</small><span id="pin-text"></span></span></button><button type="button" class="icon-button pin-unpin" id="pin-unpin-btn" data-action="unpin" aria-label="Открепить сообщение" title="Открепить" data-icon="close"></button></div>
+      <div class="persistence-banner" id="persistence-banner" role="alert" hidden><span id="persistence-text"></span><button data-action="reload" class="text-button" id="reload-button" hidden>Обновить страницу</button></div>
+      <div class="messages" id="messages" role="log" aria-live="off" aria-label="Сообщения" tabindex="0"></div>
+      <button class="latest-button" id="latest-button" data-action="latest" hidden><span data-icon="chevron"></span>К последним</button>
+      <div class="typing-status" id="typing-status" role="status"></div>
+      <div class="composer-wrap" id="composer-wrap">
+        <div class="bg-upload-box" id="bg-upload-box" hidden><div class="bg-upload-head"><span id="bg-upload-title">Отправка…</span><strong id="bg-upload-percent">0%</strong></div><div class="bg-upload-track"><div class="bg-upload-bar" id="bg-upload-bar"></div></div></div>
+        <div class="attach-menu" id="attach-menu" role="menu" aria-label="Прикрепить" hidden><button type="button" data-attach-kind="image"><span class="attach-dot is-photo" aria-hidden="true"></span><span>Фото</span></button><button type="button" data-attach-kind="video"><span class="attach-dot is-video" aria-hidden="true"></span><span>Видео</span></button><button type="button" data-attach-kind="any"><span class="attach-dot is-file" aria-hidden="true"></span><span>Файл</span></button></div>
+        <div class="draft-conflict" id="draft-conflict" role="status" hidden><span>Черновик изменён на другом устройстве.</span><button type="button" class="text-button" data-action="draft-keep">Сохранить мой</button><button type="button" class="text-button" data-action="draft-remote">Взять другой</button></div>
+        <div class="compose-context" id="compose-context" hidden><span data-icon="reply" id="context-icon"></span><div><strong id="context-title"></strong><p id="context-text"></p></div><button class="icon-button" data-action="cancel-context" aria-label="Отменить ответ или изменение" data-icon="close"></button></div>
+        <form class="composer" id="composer"><button type="button" class="icon-button attach-button" data-action="attach" title="Прикрепить файл" aria-label="Прикрепить файл" data-icon="attach"></button><textarea id="message-input" rows="1" maxlength="4000" placeholder="Написать сообщение…" aria-label="Текст сообщения"></textarea><button type="submit" class="send-button" id="send-button" title="Сохранить сообщение" aria-label="Сохранить сообщение" data-icon="send"></button></form>
+        <div class="composer-hint" id="keyboard-hint">Enter — отправить · Shift + Enter — новая строка</div>
+      </div>
+      <div class="readonly-notice" id="readonly-notice" hidden>Это локальный демо-канал. Публикации доступны для чтения</div>
+      <div class="drop-overlay" id="drop-overlay" hidden><span data-icon="attach"></span><strong>Отпустите файл в чат</strong><span>Он сохранится только на этом устройстве</span></div>
+    </main>
+  </div>
+  <input id="file-input" type="file" multiple hidden>
+  <dialog id="attachment-dialog">
+    <div class="dialog-heading"><h2>Отправить вложения</h2><button class="icon-button" type="button" data-close="attachment-dialog" aria-label="Закрыть" data-icon="close"></button></div>
+    <form id="attachment-form">
+      <div class="attachment-preview-list" id="attachment-preview-list"></div>
+      <p class="fine-print" id="attachment-status" role="status" hidden></p>
+      <button class="primary-button" type="submit">Отправить</button>
+    </form>
+  </dialog>
+  <input id="backup-input" type="file" accept=".ntbackup,.json,application/json,application/x-notchat-backup,application/octet-stream" hidden>
+  <dialog id="new-dialog" class="classic-sheet">
+    <form id="new-form" class="classic-form">
+      <header class="classic-topbar">
+        <button type="button" class="icon-button classic-nav-left" data-close="new-dialog" aria-label="Назад" data-icon="back"></button>
+        <h2>Новый чат</h2>
+        <button type="button" class="icon-button classic-nav-right" data-close="new-dialog" aria-label="Закрыть" data-icon="close"></button>
+      </header>
+      <div class="classic-body">
+        <p class="classic-subtitle">Создайте локальный тестовый диалог</p>
+        <div class="classic-card">
+          <label class="settings-field"><span>Название</span><input name="title" required maxlength="48" placeholder="Например, Идеи для NotChat" autocomplete="off"></label>
+          <label class="settings-row settings-select-row"><span class="settings-row-label">Тип чата</span><select name="kind"><option value="personal">Личный чат</option><option value="group">Группа</option></select></label>
+          <label class="settings-row settings-switch-row"><span class="settings-row-label">Включить локальные демо-ответы</span><span class="toggle-switch"><input name="bot" type="checkbox" checked><span class="toggle-slider"></span></span></label>
+        </div>
+        <div class="classic-btn-wrap">
+          <button class="primary-button" type="submit">Создать чат</button>
+          <p class="fine-print">Никто не будет приглашён. Этот чат существует только в вашем браузере</p>
+        </div>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="settings-dialog" class="settings-dialog">
+    <form id="settings-form" class="settings-form">
+      <header class="settings-topbar">
+        <h2>Настройки</h2>
+        <button type="button" class="icon-button settings-close" data-close="settings-dialog" aria-label="Закрыть" data-icon="close"></button>
+      </header>
+      <div class="settings-body">
+        <div class="profile-summary settings-hero">
+          <span class="avatar large-avatar" id="profile-avatar">П</span>
+          <div>
+            <strong id="profile-name">Пользователь</strong>
+            <span id="profile-subtitle">Локальный тестовый аккаунт</span>
+            <button type="button" class="settings-uid-pill" id="profile-uid" hidden></button>
+          </div>
+        </div>
+
+        <div class="settings-section-title">Профиль</div>
+        <div class="settings-card settings-inputs-card">
+          <label class="settings-field"><span>Ваше имя</span><input name="name" required maxlength="40" autocomplete="name"></label>
+          <label class="settings-field"><span>Имя пользователя</span><input name="username" maxlength="32" pattern="@?[a-zA-Z0-9_]{3,32}" placeholder="@username (необязательно)" autocomplete="username" autocapitalize="none" spellcheck="false"><small class="profile-link-preview" id="profile-link-preview" hidden></small></label>
+          <label class="settings-field"><span>О себе</span><input name="bio" maxlength="160" placeholder="Напишите что-нибудь…"></label>
+        </div>
+
+        <div class="settings-section-title">Настройки чатов</div>
+        <div class="settings-card">
+          <label class="settings-row settings-select-row">
+            <span class="settings-icon-badge is-blue" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>
+            <span class="settings-row-label" id="settings-lang-label">Язык интерфейса</span>
+            <select id="settings-lang" name="lang"><option value="ru">Русский</option><option value="en">English</option></select>
+          </label>
+          <label class="settings-row settings-select-row">
+            <span class="settings-icon-badge is-gray" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg></span>
+            <span class="settings-row-label">Тема оформления</span>
+            <select name="theme"><option value="light">Светлая</option><option value="dark">Тёмная</option></select>
+          </label>
+          <label class="settings-row settings-slider-row">
+            <span class="settings-slider-head"><span>Размер текста сообщений</span><output id="settings-text-size-value" for="settings-text-size">15 px</output></span>
+            <span class="settings-slider-bar"><span class="settings-scale-sm" aria-hidden="true">A</span><input type="range" id="settings-text-size" name="textSize" min="12" max="24" step="1" value="15"><span class="settings-scale-lg" aria-hidden="true">A</span></span>
+          </label>
+          <label class="settings-row settings-switch-row">
+            <span class="settings-row-label">Отправлять по Enter</span>
+            <span class="toggle-switch"><input name="enterToSend" type="checkbox"><span class="toggle-slider"></span></span>
+          </label>
+          <label class="settings-row settings-switch-row">
+            <span class="settings-row-label">Демо-ответы автоматически</span>
+            <span class="toggle-switch"><input name="autoReplies" type="checkbox"><span class="toggle-slider"></span></span>
+          </label>
+        </div>
+
+        <div class="settings-save-wrap">
+          <button type="submit" class="primary-button">Сохранить изменения</button>
+        </div>
+
+        <div id="settings-feature-slot"></div>
+
+        <div class="settings-section-title">Приложение</div>
+        <div class="settings-card settings-menu-card">
+          <button type="button" class="settings-menu-item" data-action="backup">
+            <span class="settings-icon-badge is-green" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg></span>
+            <span class="settings-menu-main"><span class="settings-menu-copy"><strong>Резервная копия</strong><small>Экспорт и восстановление истории</small></span><span class="settings-chevron" aria-hidden="true">›</span></span>
+          </button>
+          <button type="button" class="settings-menu-item" data-action="about">
+            <span class="settings-icon-badge is-blue" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/></svg></span>
+            <span class="settings-menu-main"><span class="settings-menu-copy"><strong>О приложении</strong><small>Версия и сведения об аккаунте</small></span><span class="settings-chevron" aria-hidden="true">›</span></span>
+          </button>
+        </div>
+
+        <div id="settings-logout-slot" hidden></div>
+
+        <p class="fine-print settings-footnote">Переписка и файлы сохраняются в этом браузере. Резервная копия поможет перенести их на другое устройство</p>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="info-dialog" class="classic-sheet">
+    <header class="classic-topbar">
+      <button type="button" class="icon-button classic-nav-left" data-close="info-dialog" aria-label="Назад" data-icon="back"></button>
+      <h2 id="info-dialog-title">Профиль</h2>
+      <button type="button" class="icon-button classic-nav-right" id="info-edit-btn" data-action="edit-room" aria-label="Изменить чат" hidden data-icon="edit"></button>
+    </header>
+    <div id="room-info" class="classic-body"></div>
+  </dialog>
+  <dialog id="contacts-dialog" class="classic-sheet">
+    <header class="classic-topbar">
+      <button type="button" class="icon-button classic-nav-left" data-close="contacts-dialog" aria-label="Назад" data-icon="back"></button>
+      <h2>Контакты</h2>
+      <button type="button" class="icon-button classic-nav-right" data-action="new" aria-label="Новый чат" data-icon="compose"></button>
+    </header>
+    <div class="classic-body">
+      <p class="classic-subtitle">Локальные демо-собеседники</p>
+      <div id="contacts-list" class="classic-card"></div>
+      <div class="classic-btn-wrap" id="contacts-footer-actions">
+        <button type="button" class="primary-button" data-action="new">Добавить локальный контакт</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="about-dialog" class="classic-sheet">
+    <header class="classic-topbar">
+      <button type="button" class="icon-button classic-nav-left" data-back="settings-dialog" aria-label="Назад" data-icon="back"></button>
+      <h2 id="about-dialog-title">NotChat Open Client 0.1.0-beta</h2>
+      <button type="button" class="icon-button classic-nav-right" data-close="about-dialog" aria-label="Закрыть" data-icon="close"></button>
+    </header>
+    <div class="classic-body">
+      <div class="classic-profile-hero">
+        <div class="about-brand"><img src="4.7.1/assets/logo.png" alt="Логотип NotChat" width="96" height="68"></div>
+      </div>
+      <div class="classic-card classic-text-card">
+        <p class="about-copy">Тестовая версия мессенджера, которая работает без сервера и внешних библиотек. Аккаунт <span id="about-account">@demo_user</span> уже создан на этом устройстве.</p>
+        <p class="about-copy">Сообщения сохраняются локально. Демо-ответы создаются в браузере. Связи с реальными пользователями, сетевых звонков и сквозного шифрования между устройствами в этом режиме нет.</p>
+      </div>
+      <p class="fine-print classic-footnote">Данные останутся после перезагрузки страницы, но будут потеряны при очистке данных браузера. Используйте экспорт для резервной копии переписки</p>
+    </div>
+  </dialog>
+
+  <dialog id="backup-dialog" class="classic-sheet">
+    <header class="classic-topbar">
+      <button type="button" class="icon-button classic-nav-left" data-back="settings-dialog" aria-label="Назад" data-icon="back"></button>
+      <h2>Резервная копия</h2>
+      <button type="button" class="icon-button classic-nav-right" data-close="backup-dialog" aria-label="Закрыть" data-icon="close"></button>
+    </header>
+    <div class="classic-body">
+      <p class="classic-subtitle">Переписка, настройки и все вложения</p>
+      <div class="classic-card classic-text-card"><div class="backup-summary" id="backup-summary"></div></div>
+      <div id="backup-network-options" hidden>
+        <div class="classic-section-title">Пароль шифрования копии</div>
+        <div class="classic-card">
+          <label class="settings-field"><span>Пароль копии</span><input id="backup-password" type="password" minlength="12" maxlength="256" autocomplete="new-password" placeholder="От 12 символов"></label>
+          <label class="settings-field"><span>Повторите пароль</span><input id="backup-password-confirm" type="password" minlength="12" maxlength="256" autocomplete="new-password"></label>
+        </div>
+        <p class="fine-print classic-footnote">От 12 символов. Этот пароль открывает файл копии и восстановленную историю на новом устройстве.</p>
+      </div>
+      <div class="classic-btn-wrap">
+        <button class="primary-button" data-action="export" id="backup-export">Скачать полную копию</button>
+        <button class="classic-soft-btn" data-action="import" id="backup-import">Выбрать копию для восстановления</button>
+        <button class="secondary-button" data-action="backup-check" id="backup-check" hidden>Проверить выбранный файл</button>
+      </div>
+      <div id="restore-preview" class="restore-preview classic-card classic-text-card" hidden>
+        <h3>Восстановление данных</h3>
+        <div id="restore-summary"></div>
+        <p class="fine-print" id="restore-description">Текущая история будет заменена. Предыдущие данные можно будет вернуть кнопкой ниже.</p>
+        <label class="check-row" id="restore-profile-option" hidden><input type="checkbox" id="restore-profile" checked><span>Восстановить имя, фото и описание профиля. Имя пользователя и данные входа сохранятся.</span></label>
+        <button class="primary-button" data-action="restore" id="backup-restore">Восстановить эту копию</button>
+      </div>
+      <div class="classic-btn-wrap">
+        <button class="text-button" data-action="undo-restore" id="undo-restore" hidden>Вернуть данные до восстановления</button>
+      </div>
+      <p class="fine-print classic-footnote" id="backup-limits">Копия — обычный JSON-файл без шифрования. Храните её в надёжном месте. До 8 МБ на файл, до 40 МБ вложений в одной копии; файл копии — до 64 МБ</p>
+      <p id="backup-status" role="status" class="fine-print classic-footnote"></p>
+    </div>
+  </dialog>
+  <dialog id="room-dialog" class="classic-sheet">
+    <form id="room-form" class="classic-form">
+      <header class="classic-topbar">
+        <button type="button" class="icon-button classic-nav-left" data-close="room-dialog" aria-label="Назад" data-icon="back"></button>
+        <h2>Настройки чата</h2>
+        <button type="button" class="icon-button classic-nav-right" data-close="room-dialog" aria-label="Закрыть" data-icon="close"></button>
+      </header>
+      <div class="classic-body">
+        <div class="classic-card">
+          <label class="settings-field"><span>Название</span><input name="title" required maxlength="48"></label>
+          <label class="settings-field"><span>Описание</span><input name="subtitle" maxlength="120"></label>
+          <label class="settings-row settings-switch-row"><span class="settings-row-label">Локальные демо-ответы</span><span class="toggle-switch"><input name="bot" type="checkbox"><span class="toggle-slider"></span></span></label>
+        </div>
+        <div class="classic-btn-wrap">
+          <button class="primary-button" type="submit">Сохранить чат</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="photo-dialog" class="photo-dialog">
+    <header class="photo-head" id="photo-toolbar">
+      <div><strong id="photo-title"></strong><small class="photo-byline"><span id="photo-author"></span><time id="photo-date"></time></small><small id="photo-count"></small></div>
+      <button class="icon-button" data-action="photo-zoom" id="photo-zoom" aria-label="Увеличить фотографию" title="Увеличить" data-icon="zoom"></button>
+      <button class="icon-button" data-action="photo-download" aria-label="Скачать фотографию" title="Скачать" data-icon="download"></button>
+      <details class="photo-actions" id="photo-actions"><summary class="icon-button" aria-label="Действия с сообщением" data-icon="more"></summary><div><button type="button" data-action="photo-jump">К сообщению</button><button type="button" data-action="photo-reply">Ответить</button><button type="button" data-action="photo-forward">Переслать</button><button type="button" data-action="photo-delete">Удалить</button></div></details>
+      <button class="icon-button" data-close="photo-dialog" aria-label="Закрыть просмотр" data-icon="close"></button>
+    </header>
+    <div class="photo-stage" id="photo-stage">
+      <p id="photo-status" role="status"></p>
+      <button class="secondary-button photo-load" type="button" id="photo-load" data-action="photo-load" hidden>Загрузить вложение</button>
+      <button type="button" id="photo-frame" class="photo-frame" data-action="photo-controls" aria-label="Панели просмотра" aria-controls="photo-toolbar photo-navigation" aria-expanded="true" hidden><img id="photo-image" alt="" draggable="false"></button>
+      <div class="video-player is-modal" id="photo-video-wrap" data-video-player hidden>
+        <video id="photo-video" playsinline preload="metadata"></video>
+        <div class="video-surface" data-video-surface></div>
+        <div class="video-top">
+          <span class="video-pill" data-video-badge>0:00</span>
+          <button type="button" class="video-btn video-dl" data-action="photo-download" title="Скачать видео" aria-label="Скачать видео"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></button>
+        </div>
+        <button type="button" class="video-center-play" data-video-toggle aria-label="Воспроизвести видео"><svg class="icon video-icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19.2 12 8 5.2Z" fill="currentColor" stroke="none"/></svg><svg class="icon video-icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.8" height="14" rx="1.6" fill="currentColor" stroke="none"/><rect x="13.7" y="5" width="3.8" height="14" rx="1.6" fill="currentColor" stroke="none"/></svg></button>
+        <div class="video-controls">
+          <div class="video-seek" data-video-seek role="slider" tabindex="0" aria-label="Позиция видео" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="video-track"><div class="video-buf" data-video-buf></div><div class="video-fill" data-video-fill></div><div class="video-thumb" data-video-thumb></div></div></div>
+          <div class="video-row">
+            <button type="button" class="video-ctl" data-video-toggle aria-label="Воспроизвести видео"><svg class="icon video-icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19.2 12 8 5.2Z" fill="currentColor" stroke="none"/></svg><svg class="icon video-icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.8" height="14" rx="1.6" fill="currentColor" stroke="none"/><rect x="13.7" y="5" width="3.8" height="14" rx="1.6" fill="currentColor" stroke="none"/></svg></button>
+            <span class="video-time" data-video-time>0:00</span>
+            <div class="video-right">
+              <button type="button" class="video-ctl" data-video-mute aria-label="Выключить звук"><svg class="icon video-icon-vol" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><svg class="icon video-icon-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m22 9-6 6m0-6 6 6"/></svg></button>
+              <button type="button" class="video-speed" data-video-speed aria-label="Скорость воспроизведения">1×</button>
+              <button type="button" class="video-ctl" data-video-fullscreen aria-label="На весь экран"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer class="photo-foot" id="photo-navigation"><button class="secondary-button" data-action="photo-prev" id="photo-prev">Предыдущее</button><span>Стрелки ← → для переключения</span><button class="secondary-button" data-action="photo-next" id="photo-next">Следующее</button></footer>
+  </dialog>
+  <dialog id="captcha-dialog" class="captcha-dialog">
+    <form id="captcha-form">
+      <div class="dialog-heading">
+        <div><h2>Проверка</h2><p id="captcha-prompt">Введите код с картинки</p></div>
+        <button type="button" class="icon-button" id="captcha-cancel" aria-label="Закрыть" data-icon="close"></button>
+      </div>
+      <div class="captcha-box">
+        <img id="captcha-image" class="captcha-image" alt="Код проверки" width="260" height="88">
+        <button type="button" class="icon-button captcha-refresh" id="captcha-refresh" title="Обновить код" aria-label="Обновить код"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg></button>
+      </div>
+      <label class="field"><input id="captcha-input" name="code" required maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="•••••••" aria-label="Код с картинки"></label>
+      <p class="pin-error" id="captcha-error" role="alert" hidden></p>
+      <button class="primary-button" type="submit" id="captcha-submit">Подтвердить</button>
+    </form>
+  </dialog>
+  <dialog id="my-profile-dialog" class="classic-sheet">
+    <header class="classic-topbar">
+      <button type="button" class="icon-button classic-nav-left" data-close="my-profile-dialog" aria-label="Назад" data-icon="back"></button>
+      <h2>Профиль</h2>
+      <details class="profile-more-menu classic-nav-right" id="my-profile-more">
+        <summary class="icon-button" aria-label="Меню профиля" data-icon="more"></summary>
+        <div class="profile-more-dropdown">
+          <button type="button" data-action="my-profile-copy">Копировать ссылку</button>
+          <button type="button" data-action="my-profile-qr">Мой QR-код</button>
+          <button type="button" data-action="settings-from-profile">Настройки</button>
+        </div>
+      </details>
+    </header>
+    <div id="my-profile-body" class="classic-body"></div>
+  </dialog>
+  <dialog id="qr-dialog" class="classic-sheet">
+    <header class="classic-topbar">
+      <button type="button" class="icon-button classic-nav-left" data-close="qr-dialog" aria-label="Назад" data-icon="back"></button>
+      <h2>QR-код</h2>
+      <button type="button" class="icon-button classic-nav-right" data-close="qr-dialog" aria-label="Закрыть" data-icon="close"></button>
+    </header>
+    <div class="classic-body">
+      <div class="classic-card qr-card">
+        <div class="qr-svg-wrap" id="qr-svg-wrap"></div>
+        <strong class="qr-title" id="qr-title"></strong>
+        <span class="qr-sub" id="qr-subtitle"></span>
+      </div>
+      <div class="classic-btn-wrap">
+        <button type="button" class="primary-button" id="qr-copy-link">Копировать ссылку</button>
+        <button type="button" class="classic-soft-btn" id="qr-save-png">Сохранить QR-код (PNG)</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="folders-dialog" class="classic-sheet">
+    <header class="classic-topbar">
+      <button type="button" class="icon-button classic-nav-left" data-back="settings-dialog" aria-label="Назад" data-icon="back"></button>
+      <h2>Папки с чатами</h2>
+      <button type="button" class="icon-button classic-nav-right" data-close="folders-dialog" aria-label="Закрыть" data-icon="close"></button>
+    </header>
+    <div class="classic-body" id="folders-body"></div>
+  </dialog>
+  <dialog id="ios-dialog" class="ios-dialog">
+    <div class="ios-dialog-content">
+      <h3 id="ios-dialog-title">Подтверждение</h3>
+      <p id="ios-dialog-text"></p>
+    </div>
+    <div class="ios-dialog-actions">
+      <button type="button" id="ios-dialog-cancel" class="ios-btn-cancel">Отмена</button>
+      <button type="button" id="ios-dialog-confirm" class="ios-btn-confirm">Подтвердить</button>
+    </div>
+  </dialog>
+  <div id="message-menu" class="message-menu" role="menu" aria-label="Действия с сообщением" hidden></div>
+  <div id="live-message" class="sr-only" aria-live="polite"></div>
+  <div class="toast" id="toast" role="status" hidden><span id="toast-text"></span><button id="toast-action" hidden></button></div>
+  <noscript>Для NotChat нужен включённый JavaScript. Подключение к интернету не требуется</noscript>
+</body>
+</html>

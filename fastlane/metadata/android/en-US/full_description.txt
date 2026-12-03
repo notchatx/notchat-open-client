@@ -1,0 +1,11 @@
+NotChat Open is the auditable open-source Android client for NotChat, focused on privacy-first messaging without proprietary tracking or Google Play Services dependencies.
+
+Key features:
+- Automatic end-to-end encryption (sealed v2, TOFU) using ECDH P-256 + AES-256-GCM in personal chats with MITM key-change blocking and manual fingerprint verification.
+- Hardware-backed session binding (DPoP) with non-exportable ECDSA P-256 keys stored in Android KeyStore (StrongBox / TEE).
+- Anonymous account creation with username + password or secret recovery key (no phone number required).
+- Offline-first local cache and queued outbox sync across network interruptions.
+- Relay-first WebRTC audio and video calls (DTLS-SRTP) with native incoming call screen.
+- Encrypted backup archives (.ntbackup, PBKDF2-HMAC-SHA256 600k iterations + AES-256-GCM) and optional history recovery.
+- Minimalist flat light and dark interface with built-in PIN lockscreen.
+- Configurable server URL at build time via -PnotchatServer=https://your-domain.example.

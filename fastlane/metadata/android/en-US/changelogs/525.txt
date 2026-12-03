@@ -1,0 +1,6 @@
+v0.1.0-beta (Build 525)
+- Initial open-source Android release
+- Automatic E2E encryption (TOFU) in personal chats
+- Hardware KeyStore DPoP session binding
+- Anonymous signup, offline cache, WebRTC calls, encrypted backups
+- Zero chat-list flash on boot/PIN lock and clean auto-reconnect

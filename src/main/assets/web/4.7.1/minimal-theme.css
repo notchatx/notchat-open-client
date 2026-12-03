@@ -1,0 +1,101 @@
+/* Minimalist flat theme overrides for the NotChat Open Client (GitHub edition). */
+:root {
+  --page: #f4f5f7;
+  --surface: #ffffff;
+  --raised: #eef1f5;
+  --chat-canvas: #f8f9fb;
+  --wallpaper-veil: rgba(248, 249, 251, 0.9);
+  --ink: #111827;
+  --secondary: #4b5563;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --accent: #2563eb;
+  --accent-soft: #e0ebff;
+  --accent-line: #bfdbfe;
+  --bubble: #ffffff;
+  --mine: #2563eb;
+  --mine-ink: #ffffff;
+  --glass: #ffffff;
+  --glass-strong: #ffffff;
+  --glass-edge: #e5e7eb;
+  --avatar-bg: #e5e7eb;
+  --avatar-ink-default: #1f2937;
+  --day-pill: #e5e7eb;
+  --radius: 10px;
+  --shadow: none;
+}
+
+:root[data-theme="dark"] {
+  --page: #000000;
+  --surface: #111318;
+  --raised: #1a1d24;
+  --chat-canvas: #000000;
+  --wallpaper-veil: rgba(0, 0, 0, 0.92);
+  --ink: #f3f4f6;
+  --secondary: #9ca3af;
+  --muted: #9ca3af;
+  --line: #1f242d;
+  --accent: #3b82f6;
+  --accent-soft: rgba(59, 130, 246, 0.16);
+  --accent-line: rgba(59, 130, 246, 0.35);
+  --bubble: #161920;
+  --mine: #2563eb;
+  --mine-ink: #ffffff;
+  --glass: #111318;
+  --glass-strong: #111318;
+  --glass-edge: #1f242d;
+  --avatar-bg: #1f242d;
+  --avatar-ink-default: #f3f4f6;
+  --day-pill: #1a1d24;
+}
+
+body::after {
+  display: none !important;
+}
+
+.rail,
+.sidebar,
+.conversation,
+.classic-card,
+.bubble,
+.auth-card,
+.dialog,
+dialog,
+.toast,
+.message-menu {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+.rail,
+.sidebar,
+.conversation {
+  border-radius: 12px;
+}
+
+.room-row:first-child {
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+}
+
+.room-row:last-child {
+  border-bottom-left-radius: 10px;
+  border-bottom-right-radius: 10px;
+}
+
+.bubble {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.message-row.mine .bubble {
+  border-color: transparent;
+}
+
+.primary-button,
+.classic-soft-btn,
+.classic-danger-btn {
+  border-radius: 10px;
+  box-shadow: none !important;
+}
