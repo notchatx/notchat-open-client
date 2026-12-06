@@ -2,6 +2,8 @@ package app.notchatx.com;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.NotificationManager;
 import android.content.ClipData;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -53,8 +55,10 @@ public final class MainActivity extends Activity {
     private static final Uri ORIGIN = Uri.parse(BuildConfig.SERVER);
     private static final String CSP = "default-src 'self'; connect-src 'self' blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; "
         + "img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'";
-    private static final int PICK = 10, SAVE = 11, MIC = 12;
+    private static final int PICK = 10, SAVE = 11, MIC = 12, FIRST_RUN_PERMS = 16;
     private static final String PREFS = "notchat_open_prefs";
+    private static final String PREF_FIRST_RUN_PERMS = "first_run_perms_asked_v1";
+    private boolean firstLaunchPermsScheduled = false;
 
     private WebView web;
     private FrameLayout content;
@@ -163,6 +167,9 @@ public final class MainActivity extends Activity {
             @Override public void onPageFinished(WebView view, String url) {
                 Uri parsed = url != null ? Uri.parse(url) : null;
                 trustedOriginReady = parsed != null && trusted(parsed) && ENTRY.equals(parsed.getPath());
+                if (trustedOriginReady) {
+                    view.postDelayed(MainActivity.this::maybeRequestFirstLaunchPermissions, 350L);
+                }
             }
 
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -548,6 +555,48 @@ public final class MainActivity extends Activity {
         }
     }
 
+    private void maybeRequestFirstLaunchPermissions() {
+        if (isDestroyed() || isFinishing() || prefs == null || firstLaunchPermsScheduled) return;
+        if (prefs.getBoolean(PREF_FIRST_RUN_PERMS, false)) return;
+        firstLaunchPermsScheduled = true;
+        prefs.edit().putBoolean(PREF_FIRST_RUN_PERMS, true).apply();
+
+        ArrayList<String> missing = new ArrayList<>();
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            missing.add(Manifest.permission.RECORD_AUDIO);
+        }
+        if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            missing.add(Manifest.permission.CAMERA);
+        }
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            missing.add(Manifest.permission.POST_NOTIFICATIONS);
+        }
+        if (!missing.isEmpty()) {
+            requestPermissions(missing.toArray(new String[0]), FIRST_RUN_PERMS);
+        } else {
+            maybePromptFullScreenIntent();
+        }
+    }
+
+    private void maybePromptFullScreenIntent() {
+        if (Build.VERSION.SDK_INT < 34 || isDestroyed() || isFinishing()) return;
+        NotificationManager nm = getSystemService(NotificationManager.class);
+        if (nm == null || nm.canUseFullScreenIntent()) return;
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle(tr("Входящие звонки", "Incoming calls"))
+            .setMessage(tr(
+                "Разрешите полноэкранные уведомления, чтобы входящие звонки открывались поверх экрана блокировки.",
+                "Allow full-screen notifications so incoming calls can appear over the lock screen."
+            ))
+            .setPositiveButton(tr("Открыть настройки", "Open settings"), (d, w) -> {
+                try {
+                    startActivity(new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:" + getPackageName())));
+                } catch (Throwable ignored) {}
+            })
+            .setNegativeButton(tr("Позже", "Later"), null)
+            .show();
+    }
+
     @Override public void onRequestPermissionsResult(int request, String[] permissions, int[] grants) {
         super.onRequestPermissionsResult(request, permissions, grants);
         if (request == MIC && micRequest != null) {
@@ -562,6 +611,8 @@ public final class MainActivity extends Activity {
             if (!granted.isEmpty()) micRequest.grant(granted.toArray(new String[0]));
             else micRequest.deny();
             micRequest = null;
+        } else if (request == FIRST_RUN_PERMS) {
+            maybePromptFullScreenIntent();
         }
     }
 
